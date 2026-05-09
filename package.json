@@ -2,6 +2,9 @@
   "name": "food-wagon",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=18.17.0"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -10,9 +13,9 @@
     "postinstall": "node -e \"console.log('postinstall: skipping');\""
   },
   "dependencies": {
-    "framer-motion": "^11.3.8",
+    "framer-motion": "^11.18.2",
     "lucide-react": "^0.424.0",
-    "next": "14.2.5",
+    "next": "^14.2.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
