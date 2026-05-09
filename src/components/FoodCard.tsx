@@ -1,11 +1,12 @@
 'use client'
 
-import Image from 'next/image'
 import { motion } from 'framer-motion'
 import { Star, Plus, Minus, ShoppingCart } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
 import { FoodItem } from '@/data/foodData'
 import { useState } from 'react'
+import SafeImage from '@/components/SafeImage'
+
 
 interface FoodCardProps {
   item: FoodItem
@@ -38,12 +39,13 @@ export default function FoodCard({ item }: FoodCardProps) {
       className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300"
     >
       <div className="relative h-48 overflow-hidden">
-        <Image
+        <SafeImage
           src={item.image}
           alt={item.name}
           fill
           className="object-cover transition-transform duration-500 hover:scale-110"
         />
+
         {item.popular && (
           <span className="absolute top-3 left-3 bg-accent text-gray-900 text-xs font-bold px-3 py-1 rounded-full">
             Popular

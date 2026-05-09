@@ -1,8 +1,9 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import Image from 'next/image'
+import SafeImage from '@/components/SafeImage'
 import { Award, Clock, Heart, Shield, Star, Truck } from 'lucide-react'
+
 
 export default function AboutPage() {
   const features = [
@@ -32,12 +33,13 @@ export default function AboutPage() {
     <main className="min-h-screen pt-24 pb-20">
       <section className="relative py-20 bg-gray-900 overflow-hidden">
         <div className="absolute inset-0">
-          <Image
+          <SafeImage
             src="https://images.unsplash.com/photo-1556910103-1c02745a30bf?w=1920&h=600&fit=crop"
             alt="Chef preparing food"
             fill
             className="object-cover opacity-30"
           />
+
           <div className="absolute inset-0 bg-gradient-to-r from-gray-900/90 to-gray-900/70" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
@@ -85,12 +87,13 @@ export default function AboutPage() {
               viewport={{ once: true }}
               className="relative h-[400px] rounded-2xl overflow-hidden shadow-2xl"
             >
-              <Image
+              <SafeImage
                 src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=800&h=600&fit=crop"
                 alt="Delicious food spread"
                 fill
                 className="object-cover"
               />
+
             </motion.div>
           </div>
         </div>

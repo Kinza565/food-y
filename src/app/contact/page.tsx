@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import Image from 'next/image'
+import SafeImage from '@/components/SafeImage'
 import { MapPin, Phone, Mail, Facebook, Instagram, Twitter, Send, MessageSquare, Clock } from 'lucide-react'
+
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -33,12 +34,13 @@ export default function ContactPage() {
     <main className="min-h-screen pt-24 pb-20">
       <section className="relative py-20 bg-gray-900 overflow-hidden">
         <div className="absolute inset-0">
-          <Image
+          <SafeImage
             src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1920&h=600&fit=crop"
             alt="Restaurant interior"
             fill
             className="object-cover opacity-30"
           />
+
           <div className="absolute inset-0 bg-gradient-to-r from-gray-900/90 to-gray-900/70" />
         </div>
         <div className="container mx-auto px-4 relative z-10">
@@ -155,9 +157,10 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-800">Our Location</h4>
-                      <p className="text-gray-600">123 Food Street, Culinary City, FC 12345</p>
+                      <p className="text-gray-600">Karachi, Sindh, Pakistan</p>
                     </div>
                   </div>
+
 
                   <div className="flex items-start gap-4">
                     <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
@@ -165,7 +168,8 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-800">Phone Number</h4>
-                      <p className="text-gray-600">+92 300 1234567</p>
+                      <p className="text-gray-600">+92 322-2345678</p>
+
                     </div>
                   </div>
 
@@ -175,7 +179,8 @@ export default function ContactPage() {
                     </div>
                     <div>
                       <h4 className="font-semibold text-gray-800">Email Address</h4>
-                      <p className="text-gray-600">info@foodwagon.com</p>
+                      <p className="text-gray-600">kinzasardar545@gmail.com</p>
+
                     </div>
                   </div>
 
@@ -184,8 +189,11 @@ export default function ContactPage() {
                       <Clock className="text-primary" size={24} />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-gray-800">Working Hours</h4>
+                      <h4 className="font-semibold text-gray-800">Opening Hours</h4>
                       <p className="text-gray-600">Daily: 11:00 AM - 11:00 PM</p>
+
+
+
                     </div>
                   </div>
                 </div>

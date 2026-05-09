@@ -82,20 +82,24 @@ export default function Footer() {
             <ul className="space-y-4">
               <li className="flex items-start gap-3 text-gray-400">
                 <MapPin className="text-secondary flex-shrink-0 mt-1" size={20} />
-                <span>123 Food Street, Culinary City, FC 12345</span>
+                <span>Karachi, Sindh, Pakistan</span>
               </li>
+
               <li className="flex items-center gap-3 text-gray-400">
                 <Phone className="text-secondary flex-shrink-0" size={20} />
-                <span>+92 300 1234567</span>
+                <span>+92 322-2345678</span>
               </li>
+
               <li className="flex items-center gap-3 text-gray-400">
                 <Mail className="text-secondary flex-shrink-0" size={20} />
-                <span>info@foodwagon.com</span>
+                <span>kinzasardar545@gmail.com</span>
               </li>
+
               <li className="flex items-center gap-3 text-gray-400">
                 <Clock className="text-secondary flex-shrink-0" size={20} />
                 <span>Daily: 11:00 AM - 11:00 PM</span>
               </li>
+
             </ul>
           </motion.div>
 

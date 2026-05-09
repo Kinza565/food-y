@@ -1,9 +1,11 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import Image from 'next/image'
 import Link from 'next/link'
+import SafeImage from '@/components/SafeImage'
+
 import { ArrowRight, Star, Clock, Shield, Truck } from 'lucide-react'
+
 import Button from '@/components/Button'
 import FoodCard from '@/components/FoodCard'
 import { foodItems, categories, testimonials } from '@/data/foodData'
@@ -16,13 +18,14 @@ export default function Home() {
     <main>
       <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
         <div className="absolute inset-0">
-          <Image
+          <SafeImage
             src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=1920&h=1080&fit=crop"
             alt="Delicious food background"
             fill
             className="object-cover"
             priority
           />
+
           <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/40" />
         </div>
 
@@ -267,12 +270,13 @@ export default function Home() {
                 <p className="text-gray-600 mb-6 leading-relaxed">"{testimonial.comment}"</p>
                 <div className="flex items-center gap-4">
                   <div className="relative w-12 h-12 rounded-full overflow-hidden">
-                    <Image
+                    <SafeImage
                       src={testimonial.image}
                       alt={testimonial.name}
                       fill
                       className="object-cover"
                     />
+
                   </div>
                   <div>
                     <h4 className="font-bold text-gray-800">{testimonial.name}</h4>

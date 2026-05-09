@@ -2,9 +2,10 @@
 
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, Plus, Minus, Trash2, ShoppingBag } from 'lucide-react'
-import Image from 'next/image'
 import { useCart } from '@/context/CartContext'
 import Button from './Button'
+import SafeImage from '@/components/SafeImage'
+
 
 export default function CartSidebar() {
   const { items, isCartOpen, setIsCartOpen, removeFromCart, updateQuantity, totalPrice, clearCart } = useCart()
@@ -59,12 +60,13 @@ export default function CartSidebar() {
                       className="flex gap-4 bg-gray-50 rounded-xl p-3"
                     >
                       <div className="relative w-20 h-20 rounded-lg overflow-hidden flex-shrink-0">
-                        <Image
+                        <SafeImage
                           src={item.image}
                           alt={item.name}
                           fill
                           className="object-cover"
                         />
+
                       </div>
                       <div className="flex-1">
                         <h3 className="font-semibold text-gray-800">{item.name}</h3>
@@ -105,9 +107,10 @@ export default function CartSidebar() {
                   <span className="text-gray-600">Subtotal</span>
                   <span className="text-2xl font-bold text-primary">Rs. {totalPrice}</span>
                 </div>
-                <Button fullWidth onClick={() => {}}>
+                <Button fullWidth onClick={() => { window.location.href = '/checkout' }}>
                   Checkout Now
                 </Button>
+
                 <button
                   onClick={clearCart}
                   className="w-full mt-3 text-sm text-gray-500 hover:text-red-500 transition-colors"
