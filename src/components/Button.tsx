@@ -1,53 +1,49 @@
-'use client'
+import { ButtonHTMLAttributes, forwardRef } from 'react'
+import { cn } from '@/lib/utils'
 
-import { ReactNode } from 'react'
-import { motion } from 'framer-motion'
-
-interface ButtonProps {
-  children: ReactNode
-  variant?: 'primary' | 'secondary' | 'outline'
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'accent'
   size?: 'sm' | 'md' | 'lg'
-  fullWidth?: boolean
-  className?: string
-  onClick?: () => void
-  type?: 'button' | 'submit' | 'reset'
-  disabled?: boolean
+  isLoading?: boolean
 }
 
-export default function Button({
-  children,
-  variant = 'primary',
-  size = 'md',
-  fullWidth = false,
-  className = '',
-  onClick,
-  type = 'button',
-  disabled = false,
-}: ButtonProps) {
-  const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-full transition-all duration-300 focus:outline-none'
+const Button = forwardRef<HTMLButtonElement, ButtonProps>(
+  ({ className, variant = 'primary', size = 'md', isLoading, children, disabled, ...props }, ref) => {
+    const variants = {
+      primary: 'bg-primary text-secondary hover:bg-primary-hover shadow-orange-glow',
+      secondary: 'bg-secondary text-white hover:bg-secondary-lighter border border-border',
+      outline: 'bg-transparent border border-primary text-primary hover:bg-primary/10',
+      ghost: 'bg-transparent text-text-secondary hover:bg-white/5 hover:text-white',
+      accent: 'bg-accent text-white hover:bg-accent-hover',
+    }
 
-  const variants = {
-    primary: 'bg-primary text-white hover:bg-primary-dark hover:shadow-lg hover:shadow-primary/30',
-    secondary: 'bg-secondary text-white hover:bg-secondary-dark hover:shadow-lg hover:shadow-secondary/30',
-    outline: 'border-2 border-primary text-primary hover:bg-primary hover:text-white',
+    const sizes = {
+      sm: 'px-3 py-1.5 text-sm',
+      md: 'px-6 py-2.5',
+      lg: 'px-8 py-3.5 text-lg',
+    }
+
+    return (
+      <button
+        ref={ref}
+        disabled={disabled || isLoading}
+        className={cn(
+          'premium-button inline-flex items-center justify-center rounded-xl font-semibold transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed',
+          variants[variant],
+          sizes[size],
+          className
+        )}
+        {...props}
+      >
+        {isLoading ? (
+          <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        ) : null}
+        {children}
+      </button>
+    )
   }
+)
 
-  const sizes = {
-    sm: 'px-4 py-2 text-sm',
-    md: 'px-6 py-3 text-base',
-    lg: 'px-8 py-4 text-lg',
-  }
+Button.displayName = 'Button'
 
-  return (
-    <motion.button
-      whileHover={{ scale: 1.05 }}
-      whileTap={{ scale: 0.95 }}
-      className={`${baseStyles} ${variants[variant]} ${sizes[size]} ${fullWidth ? 'w-full' : ''} ${className}`}
-      onClick={onClick}
-      type={type}
-      disabled={disabled}
-    >
-      {children}
-    </motion.button>
-  )
-}
+export default Button

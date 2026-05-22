@@ -1,103 +1,89 @@
 'use client'
 
-import { motion } from 'framer-motion'
-import { Star, Plus, Minus, ShoppingCart } from 'lucide-react'
-import { useCart } from '@/context/CartContext'
+import { Star, ShoppingCart, Plus } from 'lucide-react'
 import { FoodItem } from '@/data/foodData'
-import { useState } from 'react'
-import SafeImage from '@/components/SafeImage'
-
+import { useCart } from '@/context/CartContext'
+import SafeImage from './SafeImage'
+import Button from './Button'
+import { formatPrice } from '@/lib/utils'
+import { toast } from 'react-hot-toast'
+import { motion } from 'framer-motion'
 
 interface FoodCardProps {
-  item: FoodItem
+  food: FoodItem
 }
 
-export default function FoodCard({ item }: FoodCardProps) {
-  const { addToCart, items } = useCart()
-  const [isAdded, setIsAdded] = useState(false)
-  
-  const cartItem = items.find(i => i.id === item.id)
-  const quantity = cartItem?.quantity || 0
+export default function FoodCard({ food }: FoodCardProps) {
+  const { addToCart } = useCart()
 
   const handleAddToCart = () => {
     addToCart({
-      id: item.id,
-      name: item.name,
-      price: item.price,
-      image: item.image,
+      id: food.id,
+      name: food.name,
+      price: food.price,
+      image: food.image,
     })
-    setIsAdded(true)
-    setTimeout(() => setIsAdded(false), 1000)
+    toast.success(`${food.name} added to cart!`, {
+      icon: '🛒',
+      style: {
+        borderRadius: '12px',
+        background: '#1a1a1a',
+        color: '#fff',
+        border: '1px solid #262626',
+      },
+    })
   }
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
       whileHover={{ y: -8 }}
-      className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-shadow duration-300"
+      className="glass-card group flex flex-col h-full overflow-hidden transition-all duration-300 hover:shadow-premium-lg border border-border hover:border-primary/50"
     >
-      <div className="relative h-48 overflow-hidden">
+      {/* Image Container */}
+      <div className="relative h-48 sm:h-56 overflow-hidden">
         <SafeImage
-          src={item.image}
-          alt={item.name}
+          src={food.image}
+          alt={food.name}
           fill
-          className="object-cover transition-transform duration-500 hover:scale-110"
+          className="object-cover group-hover:scale-110 transition-transform duration-500"
         />
-
-        {item.popular && (
-          <span className="absolute top-3 left-3 bg-accent text-gray-900 text-xs font-bold px-3 py-1 rounded-full">
+        <div className="absolute top-4 right-4 bg-background/80 backdrop-blur-md px-3 py-1 rounded-full border border-border flex items-center space-x-1">
+          <Star size={14} className="text-primary fill-primary" />
+          <span className="text-xs font-bold text-white">{food.rating}</span>
+        </div>
+        {food.popular && (
+          <div className="absolute top-4 left-4 bg-primary text-secondary px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest shadow-orange-glow">
             Popular
-          </span>
+          </div>
         )}
       </div>
 
-      <div className="p-5">
-        <div className="flex items-start justify-between mb-2">
-          <h3 className="font-bold text-lg text-gray-800">{item.name}</h3>
-          <div className="flex items-center gap-1">
-            <Star className="text-accent fill-accent" size={16} />
-            <span className="text-sm font-medium text-gray-600">{item.rating}</span>
-          </div>
+      {/* Content */}
+      <div className="p-5 flex flex-col flex-grow">
+        <div className="flex-grow">
+          <p className="text-[10px] uppercase font-bold tracking-widest text-primary mb-2">
+            {food.category}
+          </p>
+          <h3 className="text-lg font-bold text-white mb-2 group-hover:text-primary transition-colors line-clamp-1">
+            {food.name}
+          </h3>
+          <p className="text-text-secondary text-sm line-clamp-2 mb-4">
+            {food.description}
+          </p>
         </div>
 
-        <p className="text-gray-500 text-sm mb-4 line-clamp-2">{item.description}</p>
-
-        <div className="flex items-center justify-between">
-          <span className="text-2xl font-bold text-primary">Rs. {item.price}</span>
-          
-          {quantity > 0 ? (
-            <div className="flex items-center gap-2">
-              <motion.button
-                whileTap={{ scale: 0.9 }}
-                className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center hover:bg-primary-dark"
-              >
-                <Minus size={16} />
-              </motion.button>
-              <span className="font-bold text-gray-800 w-6 text-center">{quantity}</span>
-              <motion.button
-                whileTap={{ scale: 0.9 }}
-                className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center hover:bg-primary-dark"
-              >
-                <Plus size={16} />
-              </motion.button>
-            </div>
-          ) : (
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={handleAddToCart}
-              className={`px-4 py-2 rounded-full font-semibold flex items-center gap-2 transition-all ${
-                isAdded
-                  ? 'bg-green-500 text-white'
-                  : 'bg-primary text-white hover:bg-primary-dark'
-              }`}
-            >
-              <ShoppingCart size={18} />
-              {isAdded ? 'Added!' : 'Add to Cart'}
-            </motion.button>
-          )}
+        <div className="flex items-center justify-between mt-auto pt-4 border-t border-border">
+          <div>
+            <p className="text-[10px] text-text-muted uppercase font-bold tracking-widest">Price</p>
+            <p className="text-xl font-black text-white">{formatPrice(food.price)}</p>
+          </div>
+          <Button
+            size="sm"
+            className="rounded-full w-10 h-10 p-0"
+            onClick={handleAddToCart}
+          >
+            <Plus size={20} />
+          </Button>
         </div>
       </div>
     </motion.div>

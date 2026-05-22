@@ -1,286 +1,260 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import Link from 'next/link'
-import SafeImage from '@/components/SafeImage'
-
-import { ArrowRight, Star, Clock, Shield, Truck } from 'lucide-react'
-
-import Button from '@/components/Button'
-import FoodCard from '@/components/FoodCard'
+import { Search, MapPin, ArrowRight, Star, Clock, ShieldCheck, Zap } from 'lucide-react'
 import { foodItems, categories, testimonials } from '@/data/foodData'
+import FoodCard from '@/components/FoodCard'
+import SectionHeading from '@/components/SectionHeading'
+import Button from '@/components/Button'
+import SafeImage from '@/components/SafeImage'
+import Link from 'next/link'
 
 export default function Home() {
-  const popularDishes = foodItems.filter(item => item.popular).slice(0, 4)
-  const featuredItems = foodItems.slice(0, 6)
+  const popularFoods = foodItems.filter((item) => item.popular)
 
   return (
-    <main>
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-        <div className="absolute inset-0">
-          <SafeImage
-            src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=1920&h=1080&fit=crop"
-            alt="Delicious food background"
-            fill
-            className="object-cover"
-            priority
-          />
-
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/60 to-black/40" />
-        </div>
-
-        <div className="relative z-10 container mx-auto px-4 py-32">
+    <div className="flex flex-col">
+      {/* Hero Section */}
+      <section className="relative min-h-[90vh] flex items-center pt-20 overflow-hidden">
+        {/* Background Elements */}
+        <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-primary/10 to-transparent -z-10" />
+        <div className="absolute -top-24 -right-24 w-96 h-96 bg-primary/20 blur-[120px] rounded-full -z-10" />
+        
+        <div className="max-w-7xl mx-auto px-4 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
           <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-3xl"
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6 }}
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ delay: 0.2 }}
-              className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-4 py-2 rounded-full mb-6"
-            >
-              <Star className="text-accent fill-accent" size={18} />
-              <span className="text-white font-medium">Premium Quality Food</span>
-            </motion.div>
-
-            <h1 className="text-5xl md:text-7xl font-extrabold text-white mb-6 leading-tight text-shadow">
-              Delicious Food,{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-accent to-secondary">
-                Delivered Fresh
+            <div className="inline-flex items-center space-x-2 bg-surface border border-border px-4 py-2 rounded-full mb-6">
+              <span className="flex h-2 w-2 rounded-full bg-primary animate-pulse" />
+              <span className="text-xs font-bold uppercase tracking-widest text-text-secondary">
+                Fastest Delivery in Karachi
               </span>
+            </div>
+            <h1 className="text-5xl md:text-7xl font-black text-white leading-tight mb-6">
+              Don't Wait, Just <br />
+              <span className="premium-gradient-text italic">Order & Eat.</span>
             </h1>
-
-            <p className="text-xl text-gray-200 mb-8 max-w-xl">
-              Enjoy your favorite meals anytime, anywhere. Fresh ingredients, authentic recipes, and lightning-fast delivery.
+            <p className="text-lg text-text-secondary mb-10 max-w-lg">
+              Premium food delivery service bringing your favorite meals right to your doorstep. Fresh, hot, and delicious.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Link href="/menu">
-                <Button size="lg" className="text-lg px-8">
-                  Order Now <ArrowRight className="ml-2" size={20} />
-                </Button>
-              </Link>
-              <Link href="/about">
-                <Button variant="outline" size="lg" className="text-lg px-8 border-white text-white hover:bg-white hover:text-gray-900">
-                  Learn More
-                </Button>
-              </Link>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 50 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.8 }}
-            className="absolute bottom-10 left-1/2 -translate-x-1/2"
-          >
-            <div className="flex items-center gap-8 text-white/80">
-              <div className="flex items-center gap-2">
-                <Clock size={20} />
-                <span>Fast Delivery</span>
+            {/* Search / Location Bar */}
+            <div className="flex flex-col sm:flex-row p-2 bg-secondary border border-border rounded-2xl shadow-premium-lg max-w-xl mb-8">
+              <div className="flex-grow flex items-center px-4 py-3 border-b sm:border-b-0 sm:border-r border-border">
+                <MapPin className="text-primary mr-3" size={20} />
+                <input
+                  type="text"
+                  placeholder="Enter your location"
+                  className="bg-transparent border-none outline-none text-white w-full text-sm"
+                />
               </div>
-              <div className="flex items-center gap-2">
-                <Shield size={20} />
-                <span>Fresh Quality</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Truck size={20} />
-                <span>Free Shipping</span>
-              </div>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      <section className="py-20 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <span className="text-secondary font-semibold">Popular Dishes</span>
-            <h2 className="text-4xl font-bold text-gray-800 mt-2">Customer Favorites</h2>
-            <p className="text-gray-600 mt-4 max-w-xl mx-auto">
-              Discover our most loved dishes that keep customers coming back for more
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {popularDishes.map((item, index) => (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <FoodCard item={item} />
-              </motion.div>
-            ))}
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mt-12"
-          >
-            <Link href="/menu">
-              <Button variant="outline">
-                View All Dishes <ArrowRight className="ml-2" size={18} />
+              <Button className="sm:ml-2 mt-2 sm:mt-0 px-8 py-4">
+                Find Food
               </Button>
-            </Link>
+            </div>
+
+            <div className="flex items-center space-x-8">
+              <div className="flex flex-col">
+                <span className="text-2xl font-black text-white">50k+</span>
+                <span className="text-xs text-text-muted uppercase font-bold tracking-wider">Happy Customers</span>
+              </div>
+              <div className="h-10 w-[1px] bg-border" />
+              <div className="flex flex-col">
+                <span className="text-2xl font-black text-white">4.8</span>
+                <div className="flex items-center space-x-1">
+                  <Star size={12} className="text-primary fill-primary" />
+                  <span className="text-xs text-text-muted uppercase font-bold tracking-wider">Avg Rating</span>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="relative hidden lg:block"
+          >
+            <div className="relative z-10 w-full aspect-square max-w-[500px] mx-auto">
+              <SafeImage
+                src="/images/cheese-burger.jpg"
+                alt="Classic Cheese Burger"
+                fill
+                className="object-contain drop-shadow-[0_20px_50px_rgba(255,184,0,0.3)]"
+              />
+            </div>
+            {/* Decorative Floating Cards */}
+            <motion.div
+              animate={{ y: [0, -10, 0] }}
+              transition={{ repeat: Infinity, duration: 3 }}
+              className="absolute top-10 right-0 glass-card p-4 flex items-center space-x-3 z-20 shadow-premium-lg"
+            >
+              <div className="w-10 h-10 bg-green-500/20 rounded-full flex items-center justify-center">
+                <ShieldCheck className="text-green-500" size={20} />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-white uppercase tracking-wider">100% Safe</p>
+                <p className="text-[10px] text-text-secondary">Quality Certified</p>
+              </div>
+            </motion.div>
+            <motion.div
+              animate={{ y: [0, 10, 0] }}
+              transition={{ repeat: Infinity, duration: 4, delay: 0.5 }}
+              className="absolute bottom-10 left-0 glass-card p-4 flex items-center space-x-3 z-20 shadow-premium-lg"
+            >
+              <div className="w-10 h-10 bg-primary/20 rounded-full flex items-center justify-center">
+                <Clock className="text-primary" size={20} />
+              </div>
+              <div>
+                <p className="text-xs font-bold text-white uppercase tracking-wider">30 Mins</p>
+                <p className="text-[10px] text-text-secondary">Fastest Delivery</p>
+              </div>
+            </motion.div>
           </motion.div>
         </div>
       </section>
 
-      <section className="py-20 bg-gradient-to-b from-white to-gray-50">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <span className="text-secondary font-semibold">Categories</span>
-            <h2 className="text-4xl font-bold text-gray-800 mt-2">Explore Our Menu</h2>
-            <p className="text-gray-600 mt-4 max-w-xl mx-auto">
-              From authentic Desi cuisine to fast food classics and Chinese delights
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+      {/* Categories Section */}
+      <section className="py-24 bg-surface/30">
+        <div className="max-w-7xl mx-auto px-4">
+          <SectionHeading
+            title="Popular Categories"
+            subtitle="Explore by Food Type"
+            centered
+          />
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
             {categories.map((category, index) => (
               <motion.div
                 key={category.id}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
-                whileHover={{ scale: 1.03 }}
-                className="group relative overflow-hidden rounded-2xl shadow-lg cursor-pointer"
+                viewport={{ once: true }}
               >
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-secondary/20" />
-                <div className="relative p-12 flex flex-col items-center justify-center text-center h-full min-h-[280px]">
-                  <span className="text-6xl mb-4">{category.icon}</span>
-                  <h3 className="text-2xl font-bold text-gray-800 mb-2">{category.name}</h3>
-                  <p className="text-gray-600 mb-4">
-                    {category.name === 'Desi Food' && 'Authentic Pakistani/Indian cuisine with rich flavors'}
-                    {category.name === 'Fast Food' && 'Quick bites and classic favorites'}
-                    {category.name === 'Chinese' && 'Traditional Chinese dishes with a twist'}
-                  </p>
-                  <Link
-                    href="/menu"
-                    className="inline-flex items-center gap-2 text-primary font-semibold group-hover:text-primary-dark transition-colors"
-                  >
-                    Explore <ArrowRight size={18} />
-                  </Link>
-                </div>
+                <Link
+                  href={`/menu?category=${category.id}`}
+                  className="group flex flex-col items-center p-8 rounded-3xl bg-secondary border border-border hover:border-primary/50 transition-all duration-300 hover:shadow-orange-glow"
+                >
+                  <div className="text-5xl mb-4 transform group-hover:scale-110 transition-transform duration-300">
+                    {category.icon}
+                  </div>
+                  <h3 className="text-sm font-bold text-white uppercase tracking-widest text-center group-hover:text-primary">
+                    {category.name}
+                  </h3>
+                </Link>
               </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="py-20 bg-white">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <span className="text-secondary font-semibold">Featured</span>
-            <h2 className="text-4xl font-bold text-gray-800 mt-2">Popular Items</h2>
-            <p className="text-gray-600 mt-4 max-w-xl mx-auto">
-              Handpicked selection of our finest dishes
-            </p>
-          </motion.div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredItems.map((item, index) => (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-              >
-                <FoodCard item={item} />
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-20 bg-gradient-to-r from-primary to-secondary">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center"
-          >
-            <h2 className="text-4xl font-bold text-white mb-4">About FoodWagon</h2>
-            <p className="text-white/90 text-lg mb-8 max-w-2xl mx-auto">
-              We are passionate about delivering the finest food experience. 
-              From farm-fresh ingredients to expert chefs, everything we do is about making your meal special.
-            </p>
-            <Link href="/about">
-              <Button variant="outline" className="border-white text-white hover:bg-white hover:text-primary">
-                Read Our Story
+      {/* Popular Foods Section */}
+      <section className="py-24">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="flex items-end justify-between mb-12">
+            <SectionHeading
+              title="Our Most Popular Dishes"
+              subtitle="Best Sellers"
+              className="mb-0"
+            />
+            <Link href="/menu">
+              <Button variant="ghost" className="hidden sm:flex group">
+                View Full Menu
+                <ArrowRight className="ml-2 group-hover:translate-x-1 transition-transform" size={18} />
               </Button>
             </Link>
-          </motion.div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {popularFoods.map((food, index) => (
+              <motion.div
+                key={food.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: index * 0.1 }}
+                viewport={{ once: true }}
+              >
+                <FoodCard food={food} />
+              </motion.div>
+            ))}
+          </div>
+          <div className="mt-12 text-center sm:hidden">
+            <Link href="/menu">
+              <Button variant="outline" className="w-full">
+                View Full Menu
+              </Button>
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section className="py-20 bg-gray-50">
-        <div className="container mx-auto px-4">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <span className="text-secondary font-semibold">Testimonials</span>
-            <h2 className="text-4xl font-bold text-gray-800 mt-2">What Our Customers Say</h2>
-          </motion.div>
+      {/* Features Section */}
+      <section className="py-24 bg-secondary border-y border-border">
+        <div className="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-12">
+          <div className="flex flex-col items-center text-center">
+            <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 border border-primary/20">
+              <Zap className="text-primary" size={32} />
+            </div>
+            <h3 className="text-xl font-bold text-white mb-3 tracking-tight">Super Fast Delivery</h3>
+            <p className="text-text-secondary text-sm">
+              We deliver your food in less than 30 minutes. Freshness guaranteed.
+            </p>
+          </div>
+          <div className="flex flex-col items-center text-center">
+            <div className="w-16 h-16 bg-accent/10 rounded-2xl flex items-center justify-center mb-6 border border-accent/20">
+              <ShieldCheck className="text-accent" size={32} />
+            </div>
+            <h3 className="text-xl font-bold text-white mb-3 tracking-tight">100% Secure Payments</h3>
+            <p className="text-text-secondary text-sm">
+              Multiple payment options with industry-standard security encryption.
+            </p>
+          </div>
+          <div className="flex flex-col items-center text-center">
+            <div className="w-16 h-16 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-6 border border-blue-500/20">
+              <MapPin className="text-blue-500" size={32} />
+            </div>
+            <h3 className="text-xl font-bold text-white mb-3 tracking-tight">Live Order Tracking</h3>
+            <p className="text-text-secondary text-sm">
+              Track your order in real-time from the kitchen to your doorstep.
+            </p>
+          </div>
+        </div>
+      </section>
 
+      {/* Testimonials Section */}
+      <section className="py-24 overflow-hidden">
+        <div className="max-w-7xl mx-auto px-4">
+          <SectionHeading
+            title="What Our Customers Say"
+            subtitle="Testimonials"
+            centered
+          />
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {testimonials.map((testimonial, index) => (
+            {testimonials.map((t, index) => (
               <motion.div
-                key={testimonial.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                key={t.id}
+                initial={{ opacity: 0, scale: 0.9 }}
+                whileInView={{ opacity: 1, scale: 1 }}
                 transition={{ delay: index * 0.1 }}
-                className="bg-white rounded-2xl p-8 shadow-lg"
+                viewport={{ once: true }}
+                className="glass-card p-8 relative"
               >
-                <div className="flex items-center gap-1 mb-4">
-                  {[...Array(testimonial.rating)].map((_, i) => (
-                    <Star key={i} className="text-accent fill-accent" size={20} />
+                <div className="flex items-center space-x-1 text-primary mb-6">
+                  {[...Array(t.rating)].map((_, i) => (
+                    <Star key={i} size={16} fill="currentColor" />
                   ))}
                 </div>
-                <p className="text-gray-600 mb-6 leading-relaxed">"{testimonial.comment}"</p>
-                <div className="flex items-center gap-4">
-                  <div className="relative w-12 h-12 rounded-full overflow-hidden">
-                    <SafeImage
-                      src={testimonial.image}
-                      alt={testimonial.name}
-                      fill
-                      className="object-cover"
-                    />
-
+                <p className="text-white italic mb-8 leading-relaxed">
+                  "{t.comment}"
+                </p>
+                <div className="flex items-center space-x-4">
+                  <div className="relative w-12 h-12 rounded-full overflow-hidden border-2 border-primary">
+                    <SafeImage src={t.image} alt={t.name} fill />
                   </div>
                   <div>
-                    <h4 className="font-bold text-gray-800">{testimonial.name}</h4>
-                    <span className="text-sm text-gray-500">Happy Customer</span>
+                    <h4 className="font-bold text-white">{t.name}</h4>
+                    <p className="text-xs text-text-muted uppercase font-bold tracking-widest">Verified Customer</p>
                   </div>
                 </div>
               </motion.div>
@@ -289,31 +263,49 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="py-20 bg-gray-900 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxwYXRoIGQ9Ik0zNiAxOGMtOS45NDEgMC0xOCA4LjA1OS0xOCAxOHM4LjA1OSAxOCAxOCAxOCAxOC04LjA1OSAxOC0xOC04LjA1OS0xOC0xOC0xOHptMCAzMmMtNy43MzIgMC0xNC02LjI2OC0xNC0xNHM2LjI2OC0xNCAxNC0xNCAxNCA2LjI2OCAxNCAxNC02LjI2OCAxNC0xNCAxNHoiIGZpbGw9IiNmZmYiLz48L2c+PC9zdmc+')] bg-repeat" />
-        </div>
-        <div className="container mx-auto px-4 relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center"
-          >
-            <h2 className="text-4xl md:text-5xl font-bold text-white mb-6">
-              Ready to Taste the Best?
-            </h2>
-            <p className="text-xl text-gray-300 mb-8 max-w-xl mx-auto">
-              Order now and get exclusive discounts on your first order!
-            </p>
-            <Link href="/menu">
-              <Button size="lg" className="text-lg px-10">
-                Order Now <ArrowRight className="ml-2" size={20} />
-              </Button>
-            </Link>
-          </motion.div>
+      {/* App CTA Section */}
+      <section className="py-24 px-4">
+        <div className="max-w-7xl mx-auto bg-gradient-to-br from-primary to-accent rounded-[3rem] p-12 md:p-20 relative overflow-hidden shadow-orange-glow">
+          <div className="absolute top-0 right-0 w-1/3 h-full bg-white/10 -skew-x-12 transform translate-x-1/2" />
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+            <div>
+              <h2 className="text-4xl md:text-6xl font-black text-secondary mb-6 leading-tight">
+                Get the best experience with our App
+              </h2>
+              <p className="text-secondary/80 text-lg mb-10 font-medium">
+                Download the Foody app for faster ordering, exclusive deals, and real-time order tracking.
+              </p>
+              <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                <button className="bg-secondary text-white px-8 py-4 rounded-2xl flex items-center justify-center space-x-3 hover:bg-secondary-dark transition-all duration-300">
+                  <span className="text-left">
+                    <p className="text-[10px] uppercase font-bold opacity-60">Download on the</p>
+                    <p className="text-xl font-bold">App Store</p>
+                  </span>
+                </button>
+                <button className="bg-secondary text-white px-8 py-4 rounded-2xl flex items-center justify-center space-x-3 hover:bg-secondary-dark transition-all duration-300">
+                  <span className="text-left">
+                    <p className="text-[10px] uppercase font-bold opacity-60">Get it on</p>
+                    <p className="text-xl font-bold">Google Play</p>
+                  </span>
+                </button>
+              </div>
+            </div>
+            <div className="relative hidden lg:block h-[500px]">
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div className="w-64 h-[500px] bg-secondary rounded-[3rem] border-[8px] border-secondary-dark shadow-2xl relative overflow-hidden">
+                   <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-6 bg-secondary-dark rounded-b-3xl z-20" />
+                   <SafeImage
+                     src="https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=400&h=800&fit=crop"
+                     alt="App Experience"
+                     fill
+                     className="object-cover"
+                   />
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
-    </main>
+    </div>
   )
 }

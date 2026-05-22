@@ -1,123 +1,158 @@
 'use client'
 
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import { Search, Filter } from 'lucide-react'
+import { useState, useMemo, Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { Search, ChevronDown } from 'lucide-react'
+import { foodItems, categories } from '@/data/foodData'
 import FoodCard from '@/components/FoodCard'
-import { foodItems, categories, Category } from '@/data/foodData'
+import SectionHeading from '@/components/SectionHeading'
+import Button from '@/components/Button'
+import { motion, AnimatePresence } from 'framer-motion'
+import { cn } from '@/lib/utils'
 
-export default function MenuPage() {
-  const [activeCategory, setActiveCategory] = useState<string>('all')
+function MenuContent() {
+  const searchParams = useSearchParams()
+  const initialCategory = searchParams.get('category') || 'all'
+
   const [searchQuery, setSearchQuery] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory)
+  const [sortBy, setSortBy] = useState('popular')
 
-  const filteredItems = foodItems.filter(item => {
-    const matchesCategory = activeCategory === 'all' || item.category === activeCategory
-    const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchQuery.toLowerCase())
-    return matchesCategory && matchesSearch
-  })
+  const filteredItems = useMemo(() => {
+    return foodItems
+      .filter((item) => {
+        const matchesSearch = item.name.toLowerCase().includes(searchQuery.toLowerCase())
+        const matchesCategory = selectedCategory === 'all' || item.category === selectedCategory
+        return matchesSearch && matchesCategory
+      })
+      .sort((a, b) => {
+        if (sortBy === 'price-low') return a.price - b.price
+        if (sortBy === 'price-high') return b.price - a.price
+        if (sortBy === 'rating') return b.rating - a.rating
+        return b.popular ? 1 : -1
+      })
+  }, [searchQuery, selectedCategory, sortBy])
 
   return (
-    <main className="min-h-screen pt-24 pb-20 bg-gray-50">
-      <div className="container mx-auto px-4">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-12"
-        >
-          <span className="text-secondary font-semibold">Our Menu</span>
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-800 mt-2">
-            Delicious Dishes
-          </h1>
-          <p className="text-gray-600 mt-4 max-w-xl mx-auto">
-            Browse our complete menu and find your next favorite meal
-          </p>
-        </motion.div>
+    <div className="pt-32 pb-24 px-4 min-h-screen">
+      <div className="max-w-7xl mx-auto">
+        <SectionHeading
+          title="Our Delicious Menu"
+          subtitle="Quality Food"
+          className="mb-12"
+        />
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="flex flex-col md:flex-row gap-4 justify-between items-center mb-8"
-        >
-          <div className="relative w-full md:w-96">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={20} />
+        {/* Filters & Search Bar */}
+        <div className="flex flex-col lg:flex-row gap-6 mb-12">
+          {/* Search */}
+          <div className="relative flex-grow">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-text-muted" size={20} />
             <input
               type="text"
-              placeholder="Search dishes..."
+              placeholder="Search for dishes..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-12 pr-4 py-3 rounded-full border border-gray-200 focus:border-primary focus:outline-none transition-colors"
+              className="w-full bg-secondary border border-border rounded-2xl pl-12 pr-4 py-4 text-white focus:outline-none focus:border-primary transition-colors shadow-premium-sm"
             />
           </div>
 
-          <div className="flex items-center gap-2">
-            <Filter className="text-gray-600" size={20} />
-            <span className="text-gray-600 font-medium">Filter:</span>
+          {/* Sort & Category Toggle */}
+          <div className="flex flex-wrap gap-4">
+            <div className="relative">
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="appearance-none bg-secondary border border-border rounded-2xl px-6 py-4 pr-12 text-white font-medium focus:outline-none focus:border-primary transition-colors cursor-pointer shadow-premium-sm"
+              >
+                <option value="popular">Popularity</option>
+                <option value="rating">Best Rated</option>
+                <option value="price-low">Price: Low to High</option>
+                <option value="price-high">Price: High to Low</option>
+              </select>
+              <ChevronDown className="absolute right-4 top-1/2 -translate-y-1/2 text-text-muted pointer-events-none" size={18} />
+            </div>
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="flex flex-wrap gap-3 justify-center mb-12"
-        >
+        {/* Category Pills */}
+        <div className="flex items-center space-x-3 overflow-x-auto pb-6 no-scrollbar mb-8">
           <button
-            onClick={() => setActiveCategory('all')}
-            className={`px-6 py-2 rounded-full font-medium transition-all ${
-              activeCategory === 'all'
-                ? 'bg-primary text-white'
-                : 'bg-white text-gray-700 hover:bg-primary hover:text-white'
-            }`}
+            onClick={() => setSelectedCategory('all')}
+            className={cn(
+              'px-6 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-300 border',
+              selectedCategory === 'all'
+                ? 'bg-primary text-secondary border-primary shadow-orange-glow'
+                : 'bg-secondary text-text-secondary border-border hover:border-primary/50'
+            )}
           >
-            All Dishes
+            All Items
           </button>
-          {categories.map((category: Category) => (
+          {categories.map((cat) => (
             <button
-              key={category.id}
-              onClick={() => setActiveCategory(category.id)}
-              className={`px-6 py-2 rounded-full font-medium transition-all flex items-center gap-2 ${
-                activeCategory === category.id
-                  ? 'bg-primary text-white'
-                  : 'bg-white text-gray-700 hover:bg-primary hover:text-white'
-              }`}
+              key={cat.id}
+              onClick={() => setSelectedCategory(cat.id)}
+              className={cn(
+                'px-6 py-2.5 rounded-full text-sm font-bold whitespace-nowrap transition-all duration-300 border',
+                selectedCategory === cat.id
+                  ? 'bg-primary text-secondary border-primary shadow-orange-glow'
+                  : 'bg-secondary text-text-secondary border-border hover:border-primary/50'
+              )}
             >
-              <span>{category.icon}</span>
-              {category.name}
+              <span className="mr-2">{cat.icon}</span>
+              {cat.name}
             </button>
           ))}
-        </motion.div>
+        </div>
 
+        {/* Items Grid */}
         {filteredItems.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredItems.map((item, index) => (
-              <motion.div
-                key={item.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: index * 0.05 }}
-              >
-                <FoodCard item={item} />
-              </motion.div>
-            ))}
-          </div>
-        ) : (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-center py-20"
+            layout
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8"
           >
-            <p className="text-xl text-gray-500">No dishes found matching your criteria.</p>
-            <button
-              onClick={() => { setActiveCategory('all'); setSearchQuery('') }}
-              className="mt-4 text-primary hover:underline"
-            >
-              Clear filters
-            </button>
+            <AnimatePresence mode="popLayout">
+              {filteredItems.map((food) => (
+                <motion.div
+                  key={food.id}
+                  layout
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.9 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <FoodCard food={food} />
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </motion.div>
+        ) : (
+          <div className="py-24 text-center">
+            <div className="w-20 h-20 bg-surface rounded-full flex items-center justify-center border border-border mx-auto mb-6">
+              <Search size={40} className="text-text-muted" />
+            </div>
+            <h3 className="text-2xl font-bold text-white mb-2">No dishes found</h3>
+            <p className="text-text-secondary">Try adjusting your search or filters to find what you're looking for.</p>
+            <Button
+              variant="outline"
+              className="mt-8"
+              onClick={() => {
+                setSearchQuery('')
+                setSelectedCategory('all')
+              }}
+            >
+              Clear All Filters
+            </Button>
+          </div>
         )}
       </div>
-    </main>
+    </div>
+  )
+}
+
+export default function MenuPage() {
+  return (
+    <Suspense fallback={<div className="pt-32 text-center text-white">Loading Menu...</div>}>
+      <MenuContent />
+    </Suspense>
   )
 }

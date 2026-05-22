@@ -2,124 +2,161 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Menu, X, ShoppingCart } from 'lucide-react'
+import { usePathname } from 'next/navigation'
+import { ShoppingCart, Menu, X, Search, User } from 'lucide-react'
 import { useCart } from '@/context/CartContext'
+import { cn } from '@/lib/utils'
+import Button from './Button'
+import { motion, AnimatePresence } from 'framer-motion'
+import AuthModal from './AuthModal'
+
+const navLinks = [
+  { name: 'Home', href: '/' },
+  { name: 'Menu', href: '/menu' },
+  { name: 'About', href: '/about' },
+  { name: 'Contact', href: '/contact' },
+]
 
 export default function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const { totalItems, setIsCartOpen } = useCart()
+  const [isOpen, setIsOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+  const pathname = usePathname()
+  const { totalItems, setIsCartOpen, isHydrated } = useCart()
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50)
+      setScrolled(window.scrollY > 20)
     }
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  const navLinks = [
-    { name: 'Home', href: '/' },
-    { name: 'Menu', href: '/menu' },
-    { name: 'About', href: '/about' },
-    { name: 'Contact', href: '/contact' },
-  ]
-
   return (
-    <motion.nav
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-white/95 backdrop-blur-md shadow-lg py-3'
-          : 'bg-transparent py-5'
-      }`}
-    >
-      <div className="container mx-auto px-4">
-        <div className="flex items-center justify-between">
-          <Link href="/">
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              className="flex items-center gap-2"
-            >
-              <span className="text-3xl">🍔</span>
-              <span className={`font-extrabold text-2xl ${isScrolled ? 'text-primary' : 'text-white'}`}>
-                Food<span className="text-secondary">Wagon</span>
-              </span>
-            </motion.div>
+    <>
+      <nav
+        className={cn(
+          'fixed top-0 left-0 right-0 z-50 transition-all duration-300 px-4 py-4',
+          scrolled ? 'bg-background/80 backdrop-blur-lg border-b border-border py-3' : 'bg-transparent'
+        )}
+      >
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          {/* Logo */}
+          <Link href="/" className="flex items-center space-x-2">
+            <div className="w-10 h-10 bg-primary rounded-xl flex items-center justify-center shadow-orange-glow">
+              <span className="text-secondary font-black text-xl">F</span>
+            </div>
+            <span className="text-2xl font-bold tracking-tighter hidden sm:block">
+              Food<span className="text-primary">y</span>
+            </span>
           </Link>
 
-          <div className="hidden md:flex items-center gap-8">
+          {/* Desktop Nav */}
+          <div className="hidden md:flex items-center space-x-8">
             {navLinks.map((link) => (
               <Link
-                key={link.name}
+                key={link.href}
                 href={link.href}
-                className={`font-medium transition-colors duration-300 hover:text-primary ${
-                  isScrolled ? 'text-gray-700' : 'text-white'
-                }`}
+                className={cn(
+                  'text-sm font-medium transition-colors hover:text-primary',
+                  pathname === link.href ? 'text-primary' : 'text-text-secondary'
+                )}
               >
                 {link.name}
               </Link>
             ))}
           </div>
 
-          <div className="flex items-center gap-4">
-            <motion.button
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
+          {/* Actions */}
+          <div className="flex items-center space-x-2 sm:space-x-4">
+            <button className="p-2 text-text-secondary hover:text-primary transition-colors hidden sm:block">
+              <Search size={20} />
+            </button>
+            
+            <button 
               onClick={() => setIsCartOpen(true)}
-              className={`relative p-2 rounded-full transition-colors duration-300 ${
-                isScrolled
-                  ? 'hover:bg-gray-100 text-gray-700'
-                  : 'hover:bg-white/20 text-white'
-              }`}
+              className="p-2 text-text-secondary hover:text-primary transition-colors relative"
             >
-              <ShoppingCart size={24} />
-              {totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 bg-primary text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
+              <ShoppingCart size={20} />
+              {isHydrated && totalItems > 0 && (
+                <span className="absolute -top-1 -right-1 w-5 h-5 bg-primary text-secondary text-[10px] font-bold rounded-full flex items-center justify-center animate-scale-in">
                   {totalItems}
                 </span>
               )}
-            </motion.button>
+            </button>
 
+            <div className="h-6 w-[1px] bg-border hidden sm:block" />
+            
+            <Link href="/login">
+              <Button 
+                variant="ghost" 
+                size="sm" 
+                className="hidden sm:flex"
+              >
+                <User size={18} className="mr-2" />
+                Login
+              </Button>
+            </Link>
+
+            <Link href="/signup">
+              <Button 
+                size="sm" 
+                className="hidden sm:flex"
+              >
+                Sign Up
+              </Button>
+            </Link>
+
+            {/* Mobile Menu Toggle */}
             <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className={`md:hidden p-2 rounded-lg transition-colors duration-300 ${
-                isScrolled
-                  ? 'hover:bg-gray-100 text-gray-700'
-                  : 'hover:bg-white/20 text-white'
-              }`}
+              onClick={() => setIsOpen(!isOpen)}
+              className="md:hidden p-2 text-text-secondary hover:text-primary transition-colors"
             >
-              {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+              {isOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
         </div>
-      </div>
 
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: 'auto' }}
-            exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-white shadow-lg"
-          >
-            <div className="container mx-auto px-4 py-4 flex flex-col gap-4">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="font-medium text-gray-700 hover:text-primary py-2"
-                >
-                  {link.name}
-                </Link>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </motion.nav>
+        {/* Mobile Menu */}
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              className="md:hidden bg-surface border-b border-border overflow-hidden"
+            >
+              <div className="flex flex-col space-y-4 p-6">
+                {navLinks.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setIsOpen(false)}
+                    className={cn(
+                      'text-lg font-medium transition-colors',
+                      pathname === link.href ? 'text-primary' : 'text-text-secondary'
+                    )}
+                  >
+                    {link.name}
+                  </Link>
+                ))}
+                <hr className="border-border" />
+                <div className="flex flex-col space-y-3 pt-2">
+                  <Link href="/login" onClick={() => setIsOpen(false)}>
+                    <Button variant="outline" className="w-full">
+                      Login
+                    </Button>
+                  </Link>
+                  <Link href="/signup" onClick={() => setIsOpen(false)}>
+                    <Button className="w-full">
+                      Sign Up
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </nav>
+    </>
   )
 }

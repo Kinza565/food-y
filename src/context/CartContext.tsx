@@ -21,6 +21,7 @@ interface CartContextType {
   totalPrice: number
   isCartOpen: boolean
   setIsCartOpen: (open: boolean) => void
+  isHydrated: boolean
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined)
@@ -28,43 +29,30 @@ const CartContext = createContext<CartContextType | undefined>(undefined)
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([])
   const [isCartOpen, setIsCartOpen] = useState(false)
+  const [isHydrated, setIsHydrated] = useState(false)
 
-  const CART_STORAGE_KEY = 'foodwagon_cart_v1'
+  const CART_STORAGE_KEY = 'foody_cart_v1'
 
   // Load persisted cart once on the client.
   useEffect(() => {
-    if (typeof window === 'undefined') return
-    try {
-      const raw = window.localStorage.getItem(CART_STORAGE_KEY)
-      if (!raw) return
-      const parsed = JSON.parse(raw) as CartItem[]
-      if (!Array.isArray(parsed)) return
-      // Basic validation/sanitization
-      const safeItems = parsed
-        .filter((i) => typeof i?.id === 'number')
-        .map((i) => ({
-          id: i.id,
-          name: String(i.name ?? ''),
-          price: Number(i.price ?? 0),
-          image: String(i.image ?? ''),
-          quantity: Math.max(1, Number(i.quantity ?? 1)),
-        }))
-      setItems(safeItems)
-    } catch {
-      // ignore corrupt storage
+    const raw = localStorage.getItem(CART_STORAGE_KEY)
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw)
+        setItems(parsed)
+      } catch (e) {
+        console.error('Failed to parse cart from storage', e)
+      }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setIsHydrated(true)
   }, [])
 
   // Persist cart on changes.
   useEffect(() => {
-    if (typeof window === 'undefined') return
-    try {
-      window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items))
-    } catch {
-      // ignore quota errors
+    if (isHydrated) {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items))
     }
-  }, [items])
+  }, [items, isHydrated])
 
 
   const addToCart = (item: Omit<CartItem, 'quantity'>) => {
@@ -106,6 +94,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         totalPrice,
         isCartOpen,
         setIsCartOpen,
+        isHydrated,
       }}
     >
       {children}
